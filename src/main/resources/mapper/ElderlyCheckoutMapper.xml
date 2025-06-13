@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.ElderlyCheckoutMapper">
+    
+    <resultMap id="BaseResultMap" type="com.example.eldercare.entity.ElderlyCheckout">
+        <id column="id" property="id"/>
+        <result column="apply_id" property="applyId"/>
+        <result column="elderly_id" property="elderlyId"/>
+        <result column="checkout_time" property="checkoutTime"/>
+        <result column="type" property="type"/>
+        <result column="reason" property="reason"/>
+        <result column="remarks" property="remarks"/>
+        <result column="status" property="status"/>
+        <result column="handle_opinion" property="handleOpinion"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="handle_time" property="handleTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO elderly_checkout (
+            apply_id, elderly_id, checkout_time, type, reason,
+            remarks, status, create_time, update_time
+        ) VALUES (
+            #{applyId}, #{elderlyId}, #{checkoutTime}, #{type}, #{reason},
+            #{remarks}, #{status}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <select id="findByApplyId" resultMap="BaseResultMap">
+        SELECT * FROM elderly_checkout WHERE apply_id = #{applyId}
+    </select>
+
+    <select id="findByCondition" resultType="com.example.eldercare.dto.CheckoutListItemDTO">
+        SELECT 
+            ec.apply_id,
+            e.name as elderly_name,
+            e.room_id,
+            ec.type,
+            ec.checkout_time,
+            ec.reason,
+            ec.status,
+            ec.create_time,
+            ec.handle_time,
+            ec.handle_opinion,
+            s.real_name as operator_name
+        FROM elderly_checkout ec
+        LEFT JOIN elderly e ON ec.elderly_id = e.id
+        LEFT JOIN staff s ON ec.operator_id = s.id
+        <where>
+            <if test="name != null and name != ''">
+                AND e.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="roomId != null and roomId != ''">
+                AND e.room_id = #{roomId}
+            </if>
+            <if test="status != null">
+                AND ec.status = #{status}
+            </if>
+            <if test="type != null">
+                AND ec.type = #{type}
+            </if>
+            <if test="startTime != null">
+                AND DATE(ec.create_time) >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND DATE(ec.create_time) &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY ec.create_time DESC
+    </select>
+
+    <update id="update">
+        UPDATE elderly_checkout
+        SET status = #{status},
+            handle_opinion = #{handleOpinion},
+            operator_id = #{operatorId},
+            handle_time = #{handleTime},
+            update_time = #{updateTime}
+        WHERE apply_id = #{applyId}
+    </update>
+
+    <select id="findMaxSeqByDate" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(apply_id, -3) AS SIGNED))
+        FROM elderly_checkout
+        WHERE apply_id LIKE CONCAT(#{datePrefix}, '%')
+    </select>
+
+    <select id="findDetailByApplyId" resultType="com.example.eldercare.dto.CheckoutDetailDTO">
+        SELECT 
+            ec.apply_id,
+            ec.type,
+            ec.checkout_time,
+            ec.reason,
+            ec.remarks,
+            ec.status,
+            ec.create_time,
+            e.id as 'elderlyInfo.id',
+            e.name as 'elderlyInfo.name',
+            e.room_id as 'elderlyInfo.roomId',
+            e.emergency_contact as 'elderlyInfo.emergencyContact',
+            e.emergency_phone as 'elderlyInfo.emergencyPhone'
+        FROM elderly_checkout ec
+        LEFT JOIN elderly e ON ec.elderly_id = e.id
+        WHERE ec.apply_id = #{applyId}
+    </select>
+
+    <select id="findHandleResult" resultType="com.example.eldercare.dto.CheckoutDetailDTO$HandleResult">
+        SELECT 
+            ec.handle_time as handleTime,
+            ec.handle_opinion as handleOpinion,
+            ec.operator_id as operatorId,
+            s.real_name as operatorName
+        FROM elderly_checkout ec
+        LEFT JOIN staff s ON ec.operator_id = s.id
+        WHERE ec.apply_id = #{applyId}
+    </select>
+</mapper> 

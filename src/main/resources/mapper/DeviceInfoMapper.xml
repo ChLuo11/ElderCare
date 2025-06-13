@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.DeviceInfoMapper">
+    
+    <resultMap id="BaseResultMap" type="com.example.eldercare.entity.DeviceInfo">
+        <id column="device_id" property="deviceId"/>
+        <result column="device_name" property="deviceName"/>
+        <result column="device_type" property="deviceType"/>
+        <result column="elderly_id" property="elderlyId"/>
+        <result column="status" property="status"/>
+        <result column="last_online_time" property="lastOnlineTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.eldercare.entity.DeviceInfo">
+        INSERT INTO device_info (
+            device_name, device_type, elderly_id, status, 
+            last_online_time, create_time, update_time
+        ) VALUES (
+            #{deviceName}, #{deviceType}, #{elderlyId}, #{status},
+            #{lastOnlineTime}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="findByElderlyId" resultMap="BaseResultMap">
+        SELECT *
+        FROM device_info
+        WHERE elderly_id = #{elderlyId}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE device_info
+        SET status = #{status},
+            last_online_time = NOW(),
+            update_time = NOW()
+        WHERE device_id = #{deviceId}
+    </update>
+</mapper> 

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.CareTaskMapper">
+    
+    <resultMap id="BaseResultMap" type="com.example.eldercare.entity.CareTask">
+        <id column="task_id" property="taskId"/>
+        <result column="elderly_id" property="elderlyId"/>
+        <result column="care_type" property="careType"/>
+        <result column="scheduled_time" property="scheduledTime"/>
+        <result column="status" property="status"/>
+        <result column="required_actions" property="requiredActions"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM care_task ct
+        WHERE 1=1
+        <if test="status != null">
+            AND ct.status = #{status}
+        </if>
+        <if test="careType != null">
+            AND ct.care_type = #{careType}
+        </if>
+    </select>
+
+    <select id="findByCondition" resultMap="BaseResultMap">
+        SELECT ct.*
+        FROM care_task ct
+        WHERE 1=1
+        <if test="status != null">
+            AND ct.status = #{status}
+        </if>
+        <if test="careType != null">
+            AND ct.care_type = #{careType}
+        </if>
+        ORDER BY ct.scheduled_time ASC
+        LIMIT #{offset}, #{size}
+    </select>
+</mapper> 

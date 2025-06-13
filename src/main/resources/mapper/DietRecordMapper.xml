@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.DietRecordMapper">
+    
+    <resultMap id="BaseResultMap" type="com.example.eldercare.entity.DietRecord">
+        <id column="id" property="id"/>
+        <result column="daily_record_id" property="dailyRecordId"/>
+        <result column="elderly_id" property="elderlyId"/>
+        <result column="template_id" property="templateId"/>
+        <result column="is_batch_record" property="isBatchRecord"/>
+        <result column="batch_group_id" property="batchGroupId"/>
+        <result column="meal_type" property="mealType"/>
+        <result column="meal_time" property="mealTime"/>
+        <result column="food_items" property="foodItems"/>
+        <result column="appetite" property="appetite"/>
+        <result column="remarks" property="remarks"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 根据日常记录ID查询饮食记录 -->
+    <select id="getDietRecordsByDailyRecordId" resultMap="BaseResultMap">
+        SELECT 
+            dr.*,
+            dt.food_items as food_items
+        FROM diet_record dr
+        LEFT JOIN diet_template dt ON dr.template_id = dt.id
+        WHERE dr.daily_record_id = #{dailyRecordId}
+        ORDER BY dr.meal_time ASC
+    </select>
+
+    <!-- 根据老人ID和日期范围查询饮食记录 -->
+    <select id="getDietRecordsByElderlyIdAndDateRange" resultMap="BaseResultMap">
+        SELECT 
+            dr.*,
+            dt.food_items as food_items
+        FROM diet_record dr
+        LEFT JOIN diet_template dt ON dr.template_id = dt.id
+        WHERE dr.elderly_id = #{elderlyId}
+        <if test="startDate != null">
+            AND DATE(dr.meal_time) >= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND DATE(dr.meal_time) &lt;= #{endDate}
+        </if>
+        ORDER BY dr.meal_time DESC
+    </select>
+
+    <!-- 插入饮食记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO diet_record (
+            daily_record_id, elderly_id, template_id, is_batch_record,
+            batch_group_id, meal_type, meal_time, food_items, appetite,
+            remarks, operator_id, operator_name, create_time, update_time
+        ) VALUES (
+            #{dailyRecordId}, #{elderlyId}, #{templateId}, #{isBatchRecord},
+            #{batchGroupId}, #{mealType}, #{mealTime}, #{foodItems}, #{appetite},
+            #{remarks}, #{operatorId}, #{operatorName}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <!-- 更新饮食记录 -->
+    <update id="updateById">
+        UPDATE diet_record
+        SET daily_record_id = #{dailyRecordId},
+            elderly_id = #{elderlyId},
+            template_id = #{templateId},
+            is_batch_record = #{isBatchRecord},
+            batch_group_id = #{batchGroupId},
+            meal_type = #{mealType},
+            meal_time = #{mealTime},
+            food_items = #{foodItems},
+            appetite = #{appetite},
+            remarks = #{remarks},
+            operator_id = #{operatorId},
+            operator_name = #{operatorName},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除饮食记录 -->
+    <delete id="deleteById">
+        DELETE FROM diet_record WHERE id = #{id}
+    </delete>
+</mapper> 

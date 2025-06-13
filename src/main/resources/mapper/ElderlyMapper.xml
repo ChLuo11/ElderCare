@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.ElderlyMapper">
+    
+    <resultMap id="BaseResultMap" type="com.example.eldercare.entity.Elderly">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="id_card" property="idCard"/>
+        <result column="phone" property="phone"/>
+        <result column="emergency_contact" property="emergencyContact"/>
+        <result column="emergency_phone" property="emergencyPhone"/>
+        <result column="health_status" property="healthStatus"/>
+        <result column="room_id" property="roomId"/>
+        <result column="care_level" property="careLevel"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="findByIdCard" resultMap="BaseResultMap">
+        SELECT * FROM elderly WHERE id_card = #{idCard}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO elderly (
+            name, gender, age, id_card, phone, 
+            emergency_contact, emergency_phone, health_status,
+            room_id, care_level, status, create_time, update_time
+        ) VALUES (
+            #{name}, #{gender}, #{age}, #{idCard}, #{phone},
+            #{emergencyContact}, #{emergencyPhone}, #{healthStatus},
+            #{roomId}, #{careLevel}, 1, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <sql id="selectCondition">
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="roomId != null">
+                AND room_id = #{roomId}
+            </if>
+            <if test="careLevel != null">
+                AND care_level = #{careLevel}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*) FROM elderly
+        <include refid="selectCondition"/>
+    </select>
+
+    <select id="findByCondition" resultMap="BaseResultMap">
+        SELECT 
+            id, name, gender, age, room_id, care_level, status, create_time
+        FROM elderly
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="roomId != null">
+                AND room_id = #{roomId}
+            </if>
+            <if test="careLevel != null">
+                AND care_level = #{careLevel}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM elderly WHERE id = #{id}
+    </select>
+
+    <select id="findDetailById" resultMap="BaseResultMap">
+        SELECT * FROM elderly WHERE id = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE elderly
+        SET status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+</mapper> 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.DietBatchFailureMapper">
+    <insert id="insert" parameterType="com.example.eldercare.entity.DietBatchFailure">
+        INSERT INTO diet_batch_failure (
+            batch_id, elderly_id, error_code, error_message, create_time
+        ) VALUES (
+            #{batchId}, #{elderlyId}, #{errorCode}, #{errorMessage}, #{createTime}
+        )
+    </insert>
+    
+    <select id="getByBatchId" resultType="com.example.eldercare.entity.DietBatchFailure">
+        SELECT * FROM diet_batch_failure WHERE batch_id = #{batchId}
+    </select>
+</mapper> 

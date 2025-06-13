@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.elderly.care.mapper.FamilyElderlyMapper">
+    
+    <select id="getFamilyElderlyList" resultType="com.elderly.care.dto.FamilyElderlyDTO">
+        SELECT 
+            e.id,
+            e.name,
+            e.gender,
+            e.age,
+            e.room_id as roomId,
+            e.care_level as careLevel,
+            e.health_status as healthStatus,
+            fea.relationship
+        FROM elderly e
+        INNER JOIN family_elderly_assignment fea ON e.id = fea.elderly_id
+        WHERE fea.family_id = #{familyId}
+    </select>
+    
+    <select id="getElderlyDetail" resultType="com.elderly.care.dto.FamilyElderlyDetailDTO">
+        SELECT 
+            e.id,
+            e.name,
+            e.gender,
+            e.age,
+            e.id_card as idCard,
+            e.phone,
+            e.emergency_contact as emergencyContact,
+            e.emergency_phone as emergencyPhone,
+            e.health_status as healthStatus,
+            e.room_id as roomId,
+            e.care_level as careLevel,
+            e.status
+        FROM elderly e
+        INNER JOIN family_elderly_assignment fea ON e.id = fea.elderly_id
+        WHERE fea.family_id = #{familyId} AND e.id = #{elderlyId}
+    </select>
+    
+    <select id="getHealthRecords" resultType="com.elderly.care.dto.FamilyHealthRecordDTO">
+        SELECT 
+            hc.record_id as recordId,
+            hc.check_time as checkTime,
+            hc.blood_pressure as bloodPressure,
+            hc.heart_rate as heartRate,
+            hc.temperature,
+            hc.blood_sugar as bloodSugar,
+            hc.oxygen_saturation as oxygenSaturation,
+            hc.status,
+            hc.remarks
+        FROM health_check hc
+        INNER JOIN family_elderly_assignment fea ON hc.elderly_id = fea.elderly_id
+        WHERE fea.family_id = #{familyId} AND hc.elderly_id = #{elderlyId}
+        <if test="startDate != null and startDate != ''">
+            AND hc.check_time >= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND hc.check_time &lt;= #{endDate}
+        </if>
+        ORDER BY hc.check_time DESC
+    </select>
+    
+    <select id="getDietRecords" resultType="com.elderly.care.dto.FamilyDietRecordDTO">
+        SELECT 
+            dr.id,
+            dr.meal_type as mealType,
+            dr.meal_time as mealTime,
+            dr.food_items as foodItems,
+            dr.appetite,
+            dr.remarks
+        FROM diet_record dr
+        INNER JOIN family_elderly_assignment fea ON dr.elderly_id = fea.elderly_id
+        WHERE fea.family_id = #{familyId} AND dr.elderly_id = #{elderlyId}
+        <if test="startDate != null and startDate != ''">
+            AND dr.meal_time >= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND dr.meal_time &lt;= #{endDate}
+        </if>
+        ORDER BY dr.meal_time DESC
+    </select>
+    
+    <select id="getCareRecords" resultType="com.elderly.care.dto.FamilyCareRecordDTO">
+        SELECT 
+            nt.task_id as taskId,
+            nt.care_type as careType,
+            nt.scheduled_time as scheduledTime,
+            nt.status,
+            nt.required_actions as requiredActions
+        FROM nursing_task nt
+        INNER JOIN family_elderly_assignment fea ON nt.elderly_id = fea.elderly_id
+        WHERE fea.family_id = #{familyId} AND nt.elderly_id = #{elderlyId}
+        <if test="startDate != null and startDate != ''">
+            AND nt.scheduled_time >= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND nt.scheduled_time &lt;= #{endDate}
+        </if>
+        ORDER BY nt.scheduled_time DESC
+    </select>
+    
+</mapper> 

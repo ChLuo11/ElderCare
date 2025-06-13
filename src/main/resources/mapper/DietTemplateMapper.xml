@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.DietTemplateMapper">
+    
+    <resultMap id="BaseResultMap" type="com.example.eldercare.entity.DietTemplate">
+        <id column="id" property="id"/>
+        <result column="template_name" property="templateName"/>
+        <result column="meal_type" property="mealType"/>
+        <result column="food_items" property="foodItems"/>
+        <result column="is_default" property="isDefault"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO diet_template (
+            template_name, meal_type, food_items, is_default,
+            create_time, update_time
+        ) VALUES (
+            #{templateName}, #{mealType}, #{foodItems}, #{isDefault},
+            #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE diet_template
+        SET template_name = #{templateName},
+            meal_type = #{mealType},
+            food_items = #{foodItems},
+            is_default = #{isDefault},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM diet_template WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM diet_template WHERE id = #{id}
+    </select>
+
+    <select id="findByMealType" resultMap="BaseResultMap">
+        SELECT * FROM diet_template WHERE meal_type = #{mealType}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM diet_template
+    </select>
+
+    <select id="findDefaultByMealType" resultMap="BaseResultMap">
+        SELECT * FROM diet_template 
+        WHERE meal_type = #{mealType} AND is_default = 1
+    </select>
+</mapper> 

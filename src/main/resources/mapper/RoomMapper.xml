@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.RoomMapper">
+    <resultMap id="BaseResultMap" type="com.example.eldercare.entity.Room">
+        <id column="id" property="id"/>
+        <result column="room_number" property="roomNumber"/>
+        <result column="floor_number" property="floorNumber"/>
+        <result column="room_type" property="roomType"/>
+        <result column="max_capacity" property="maxCapacity"/>
+        <result column="current_occupancy" property="currentOccupancy"/>
+        <result column="status" property="status"/>
+        <result column="care_level" property="careLevel"/>
+        <result column="gender_restriction" property="genderRestriction"/>
+        <result column="monthly_price" property="monthlyPrice"/>
+        <result column="facilities" property="facilities"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, room_number, floor_number, room_type, max_capacity, current_occupancy, status,
+        care_level, gender_restriction, monthly_price, facilities, create_time, update_time
+    </sql>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM room
+        <where>
+            <if test="floorNumber != null">
+                AND floor_number = #{floorNumber}
+            </if>
+            <if test="roomType != null">
+                AND room_type = #{roomType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="careLevel != null">
+                AND care_level = #{careLevel}
+            </if>
+            <if test="genderRestriction != null">
+                AND gender_restriction = #{genderRestriction}
+            </if>
+        </where>
+        ORDER BY floor_number, room_number
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM room
+        WHERE id = #{id}
+    </select>
+
+    <select id="existsByRoomNumber" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM room WHERE room_number = #{roomNumber}
+        )
+    </select>
+
+    <insert id="insert" parameterType="com.example.eldercare.entity.Room" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO room (
+            room_number, floor_number, room_type, max_capacity, current_occupancy, status,
+            care_level, gender_restriction, monthly_price, facilities, create_time, update_time
+        ) VALUES (
+            #{roomNumber}, #{floorNumber}, #{roomType}, #{maxCapacity}, #{currentOccupancy}, #{status},
+            #{careLevel}, #{genderRestriction}, #{monthlyPrice}, #{facilities}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="com.example.eldercare.entity.Room">
+        UPDATE room
+        SET room_number = #{roomNumber},
+            floor_number = #{floorNumber},
+            room_type = #{roomType},
+            max_capacity = #{maxCapacity},
+            current_occupancy = #{currentOccupancy},
+            status = #{status},
+            care_level = #{careLevel},
+            gender_restriction = #{genderRestriction},
+            monthly_price = #{monthlyPrice},
+            facilities = #{facilities},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM room WHERE id = #{id}
+    </delete>
+
+    <update id="updateStatus">
+        UPDATE room
+        SET status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateCurrentOccupancy">
+        UPDATE room
+        SET current_occupancy = #{currentOccupancy},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+</mapper> 

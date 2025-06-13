@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.FamilyElderlyAssignmentMapper">
+    <resultMap id="BaseResultMap" type="com.example.eldercare.entity.FamilyElderlyAssignment">
+        <id column="id" property="id"/>
+        <result column="family_id" property="familyId"/>
+        <result column="elderly_id" property="elderlyId"/>
+        <result column="relationship" property="relationship"/>
+        <result column="is_primary" property="isPrimary"/>
+        <result column="created_at" property="createTime"/>
+        <result column="updated_at" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO family_elderly_assignment (
+            family_id, elderly_id, relationship, is_primary, created_at, updated_at
+        ) VALUES (
+            #{familyId}, #{elderlyId}, #{relationship}, #{isPrimary}, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="findByFamilyIdAndElderlyId" resultMap="BaseResultMap">
+        SELECT * FROM family_elderly_assignment 
+        WHERE family_id = #{familyId} AND elderly_id = #{elderlyId}
+    </select>
+</mapper> 

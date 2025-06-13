@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.eldercare.mapper.HealthCheckMapper">
+    
+    <resultMap id="BaseResultMap" type="com.example.eldercare.entity.HealthCheck">
+        <id column="id" property="id"/>
+        <result column="record_id" property="recordId"/>
+        <result column="elderly_id" property="elderlyId"/>
+        <result column="check_time" property="checkTime"/>
+        <result column="blood_pressure" property="bloodPressure"/>
+        <result column="heart_rate" property="heartRate"/>
+        <result column="temperature" property="temperature"/>
+        <result column="blood_sugar" property="bloodSugar"/>
+        <result column="oxygen_saturation" property="oxygenSaturation"/>
+        <result column="status" property="status"/>
+        <result column="remarks" property="remarks"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    
+    <resultMap id="ListItemResultMap" type="com.example.eldercare.dto.HealthCheckListItemDTO">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="room_id" property="roomId"/>
+        <result column="room_name" property="roomName"/>
+        <result column="status" property="status"/>
+        <result column="check_time" property="checkTime"/>
+        <association property="checkResult" javaType="com.example.eldercare.dto.HealthCheckListItemDTO$CheckResult">
+            <result column="blood_pressure" property="bloodPressure"/>
+            <result column="heart_rate" property="heartRate"/>
+            <result column="temperature" property="temperature"/>
+            <result column="blood_sugar" property="bloodSugar"/>
+            <result column="oxygen_saturation" property="oxygenSaturation"/>
+            <result column="check_status" property="status"/>
+            <result column="remarks" property="remarks"/>
+        </association>
+    </resultMap>
+    
+    <resultMap id="HistoryItemResultMap" type="com.example.eldercare.dto.HealthCheckHistoryItemDTO">
+        <result column="record_id" property="recordId"/>
+        <result column="check_time" property="checkTime"/>
+        <result column="blood_pressure" property="bloodPressure"/>
+        <result column="heart_rate" property="heartRate"/>
+        <result column="temperature" property="temperature"/>
+        <result column="blood_sugar" property="bloodSugar"/>
+        <result column="oxygen_saturation" property="oxygenSaturation"/>
+        <result column="status" property="status"/>
+        <result column="remarks" property="remarks"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="elderly_id" property="elderlyId"/>
+        <result column="elderly_name" property="elderlyName"/>
+        <result column="room_id" property="roomId"/>
+        <result column="room_name" property="roomName"/>
+    </resultMap>
+    
+    <!-- 查询今日需要健康检测的老人列表 -->
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM elderly e
+        LEFT JOIN health_check hc ON e.id = hc.elderly_id 
+            AND DATE(hc.check_time) = CURDATE()
+        WHERE e.status = 1
+        <if test="status != null">
+            AND (hc.status IS NULL AND #{status} = 0) OR (hc.status IS NOT NULL AND hc.status = #{status})
+        </if>
+        <if test="roomId != null and roomId != ''">
+            AND e.room_id = #{roomId}
+        </if>
+        <if test="name != null and name != ''">
+            AND e.name LIKE CONCAT('%', #{name}, '%')
+        </if>
+    </select>
+    
+    <select id="findByCondition" resultMap="ListItemResultMap">
+        SELECT 
+            e.id, e.name, e.room_id, r.room_number AS room_name,
+            CASE WHEN hc.record_id IS NOT NULL THEN 1 ELSE 0 END AS status,
+            hc.check_time,
+            hc.blood_pressure, hc.heart_rate, hc.temperature,
+            hc.blood_sugar, hc.oxygen_saturation, hc.status AS check_status,
+            hc.remarks
+        FROM elderly e
+        LEFT JOIN room r ON e.room_id = r.id
+        LEFT JOIN health_check hc ON e.id = hc.elderly_id 
+            AND DATE(hc.check_time) = CURDATE()
+        WHERE e.status = 1
+        <if test="status != null">
+            AND CASE WHEN hc.record_id IS NOT NULL THEN 1 ELSE 0 END = #{status}
+        </if>
+        <if test="roomId != null and roomId != ''">
+            AND e.room_id = #{roomId}
+        </if>
+        <if test="name != null and name != ''">
+            AND e.name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        ORDER BY e.room_id, e.id
+    </select>
+    
+    <!-- 查询健康检测历史记录 -->
+    <select id="countHistoryByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM health_check hc
+        INNER JOIN elderly e ON hc.elderly_id = e.id
+        WHERE hc.elderly_id = #{elderlyId}
+        <if test="startDate != null">
+            AND DATE(hc.check_time) >= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND DATE(hc.check_time) &lt;= #{endDate}
+        </if>
+    </select>
+    
+    <select id="findHistoryByCondition" resultMap="HistoryItemResultMap">
+        SELECT 
+            hc.record_id, hc.check_time, hc.blood_pressure, hc.heart_rate, 
+            hc.temperature, hc.blood_sugar, hc.oxygen_saturation, hc.status, 
+            hc.remarks, s.real_name AS operator_name,
+            e.id AS elderly_id,
+            e.name AS elderly_name,
+            e.room_id AS room_id,
+            r.name AS room_name
+        FROM health_check hc
+        LEFT JOIN staff s ON hc.operator_id = s.id
+        LEFT JOIN elderly e ON hc.elderly_id = e.id
+        LEFT JOIN room r ON e.room_id = r.id
+        WHERE hc.elderly_id = #{elderlyId}
+        <if test="startDate != null">
+            AND DATE(hc.check_time) >= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND DATE(hc.check_time) &lt;= #{endDate}
+        </if>
+        ORDER BY hc.check_time DESC
+    </select>
+    
+    <!-- 插入健康检测记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO health_check (
+            record_id, elderly_id, check_time, blood_pressure, heart_rate,
+            temperature, blood_sugar, oxygen_saturation, status, remarks,
+            operator_id, create_time, update_time
+        ) VALUES (
+            #{recordId}, #{elderlyId}, #{checkTime}, #{bloodPressure}, #{heartRate},
+            #{temperature}, #{bloodSugar}, #{oxygenSaturation}, #{status}, #{remarks},
+            #{operatorId}, #{createTime}, #{updateTime}
+        )
+    </insert>
+    
+    <!-- 根据记录ID查询健康检测记录 -->
+    <select id="findByRecordId" resultMap="BaseResultMap">
+        SELECT * FROM health_check WHERE record_id = #{recordId}
+    </select>
+    
+    <!-- 根据老人ID查询今日是否已检测 -->
+    <select id="findTodayByElderlyId" resultMap="BaseResultMap">
+        SELECT * FROM health_check 
+        WHERE elderly_id = #{elderlyId} 
+        AND DATE(check_time) = CURDATE()
+    </select>
+    
+    <!-- 重置所有老人的健康检测状态 -->
+    <update id="resetAllStatus">
+        UPDATE elderly
+        SET update_time = NOW()
+        WHERE status = 1
+    </update>
+    
+    <!-- 根据日期前缀查询最大序号 -->
+    <select id="findMaxSeqByDate" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(record_id, 11) AS UNSIGNED))
+        FROM health_check
+        WHERE record_id LIKE CONCAT(#{datePrefix}, '%')
+    </select>
+</mapper> 
